@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darkroom — Photo Backup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="masthead reveal">
+  <div class="filmstrip" aria-hidden="true"></div>
+  <div class="masthead-inner">
+    <p class="kicker">— safelight on —</p>
+    <h1>Dark<span class="amber">room</span></h1>
+    <p class="tagline">Photo backup. <em>Only</em> the photos — documents, videos and clutter stay behind.</p>
+  </div>
+  <div class="filmstrip" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- STEP 1 · folders -->
+  <section class="panel reveal" id="panel-folders" style="--d:.15s">
+    <div class="panel-head">
+      <span class="step-no">01</span>
+      <h2>Choose folders</h2>
+    </div>
+    <div class="folder-grid">
+      <div class="folder-card">
+        <label for="source">Source <span class="hint">— where the photos are now</span></label>
+        <div class="path-row">
+          <input id="source" type="text" spellcheck="false" placeholder="~/Pictures/camera-roll">
+          <button class="btn ghost" data-browse="source">Browse</button>
+        </div>
+      </div>
+      <div class="arrow" aria-hidden="true">⟶</div>
+      <div class="folder-card">
+        <label for="dest">Destination <span class="hint">— existing backup folder</span></label>
+        <div class="path-row">
+          <input id="dest" type="text" spellcheck="false" placeholder="/Volumes/Backup/photos">
+          <button class="btn ghost" data-browse="dest">Browse</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn primary" id="scan-btn">Scan for photos</button>
+      <p class="error" id="scan-error" hidden></p>
+    </div>
+  </section>
+
+  <!-- STEP 2 · scan results -->
+  <section class="panel reveal-late" id="panel-scan" hidden>
+    <div class="panel-head">
+      <span class="step-no">02</span>
+      <h2>Contact sheet</h2>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num" id="stat-photos">0</span>
+        <span class="stat-label">photos found</span>
+      </div>
+      <div class="stat highlight">
+        <span class="stat-num amber" id="stat-new">0</span>
+        <span class="stat-label">new — will be copied</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-dup">0</span>
+        <span class="stat-label">already backed up — skipped</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-conflict">0</span>
+        <span class="stat-label">name clashes — copied as “(1)”</span>
+      </div>
+    </div>
+    <p class="size-line">New data to copy: <strong id="stat-bytes">0 B</strong></p>
+    <div class="file-list" id="file-list"></div>
+    <p class="truncated" id="truncated-note" hidden>…list truncated, all photos will still be processed.</p>
+    <div class="panel-actions">
+      <button class="btn primary" id="copy-btn">Develop the backup</button>
+      <button class="btn ghost" id="rescan-btn">Re-scan</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 · progress -->
+  <section class="panel reveal-late" id="panel-copy" hidden>
+    <div class="panel-head">
+      <span class="step-no">03</span>
+      <h2>Developing…</h2>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-meta">
+        <span id="progress-count">0 / 0</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <p class="current-file" id="current-file">&nbsp;</p>
+    </div>
+    <div class="done-card" id="done-card" hidden>
+      <h3>✓ Backup complete</h3>
+      <p id="done-summary"></p>
+      <div class="error-list" id="error-list" hidden></div>
+      <button class="btn primary" id="again-btn">Run another backup</button>
+    </div>
+  </section>
+</main>
+
+<footer class="reveal" style="--d:.3s">
+  <p>Copies <span class="mono">jpg · png · gif · heic · webp · tiff · avif · raw (cr2, nef, arw, dng…)</span> — nothing is ever deleted or overwritten.</p>
+</footer>
+
+<!-- folder browser modal -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-label="Choose a folder">
+    <div class="modal-head">
+      <h3 id="modal-title">Choose folder</h3>
+      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+    </div>
+    <p class="modal-path mono" id="modal-path"></p>
+    <ul class="dir-list" id="dir-list"></ul>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modal-up">↑ Up one level</button>
+      <button class="btn primary" id="modal-select">Use this folder</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
